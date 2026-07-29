@@ -1,0 +1,17 @@
+{
+    "name": "T+0 交易计算器",
+    "short_name": "T+0计算器",
+    "description": "T+0 每日交易计算器 · 可调费率 · 自动计算净利润与持仓成本",
+    "start_url": "index.html",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#f3f6fc",
+    "theme_color": "#1a2e4f",
+    "icons": [
+        {
+            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%231a2e4f' width='100' height='100' rx='22'/><text x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-size='48'>📊</text></svg>",
+            "sizes": "100x100",
+            "type": "image/svg+xml"
+        }
+    ]
+}
