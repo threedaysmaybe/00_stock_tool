@@ -301,7 +301,7 @@
     <div class="fee-grid">
         <div class="input-group">
             <label>佣金费率 <small>(万)</small></label>
-            <input type="number" id="commissionRate" step="0.1" value="2.5" min="0" placeholder="2.5" inputmode="decimal">
+            <input type="number" id="commissionRate" step="0.1" value="1.5" min="0" placeholder="1.5" inputmode="decimal">
         </div>
         <div class="input-group">
             <label>印花税 <small>(万)</small></label>
@@ -449,7 +449,7 @@
             const shares      = parseInt(sharesInput.value, 10);
             const basePrice   = parseFloat(baseCostInput.value);
 
-            const commissionRate = getRate(commissionRateInput, 2.5);
+            const commissionRate = getRate(commissionRateInput, 1.5);
             const stampRate      = getRate(stampRateInput, 5.0);
             const transferRate   = getRate(transferRateInput, 0.1);
             const minComm        = getRate(minCommissionInput, 5.0);
@@ -473,6 +473,9 @@
                 costReducePerShareEl.textContent = '过户费 ' + buyResult.transfer.toFixed(2) + ' 元';
                 newCostEl.textContent            = buyPerShare.toFixed(4) + ' 元/股（含费）';
                 costReducePercentEl.textContent  = '总成本 ' + buyResult.total.toFixed(2) + ' 元';
+                // 自动填入成本
+                baseCostInput.value = buyPerShare.toFixed(4);
+                saveData();
                 return;
             }
 
