@@ -382,6 +382,30 @@
         const newCostEl           = document.getElementById('newCost');
         const costReducePercentEl = document.getElementById('costReducePercent');
 
+        // ====== localStorage 持久化 ======
+        const STORAGE_KEY = 't0_calc_data';
+        const allInputs = [sellPriceInput, buyBackPriceInput, sharesInput, baseCostInput,
+                           commissionRateInput, stampRateInput, transferRateInput, minCommissionInput];
+
+        function saveData() {
+            const data = {};
+            allInputs.forEach(inp => { data[inp.id] = inp.value; });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                allInputs.forEach(inp => {
+                    if (data[inp.id] !== undefined) inp.value = data[inp.id];
+                });
+            } catch(e) { /* ignore */ }
+        }
+
+        allInputs.forEach(inp => inp.addEventListener('input', saveData));
+
         function getRate(input, defaultVal) {
             const val = parseFloat(input.value);
             if (isNaN(val) || val < 0) return defaultVal;
@@ -485,7 +509,11 @@
             });
         });
 
-        window.addEventListener('DOMContentLoaded', compute);
+        // 页面加载：先恢复上次数据，再自动计算
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            compute();
+        });
 
         // 注册 Service Worker（离线缓存）
         if ('serviceWorker' in navigator) {
