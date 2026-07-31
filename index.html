@@ -280,8 +280,8 @@
 
     <div class="grid-2">
         <div class="input-group">
-            <label>📈 卖出价 <small>(元)</small></label>
-            <input type="number" id="sellPrice" step="0.01" value="12.75" placeholder="例如 12.75" inputmode="decimal">
+            <label>📈 卖出价 <small>(元，填0=建仓)</small></label>
+            <input type="number" id="sellPrice" step="0.01" value="12.75" placeholder="例如 12.75 / 0=建仓" inputmode="decimal">
         </div>
         <div class="input-group">
             <label>📉 接回价 <small>(元)</small></label>
@@ -454,12 +454,30 @@
             const transferRate   = getRate(transferRateInput, 0.1);
             const minComm        = getRate(minCommissionInput, 5.0);
 
-            if (isNaN(sellPrice) || sellPrice <= 0) { alert('请正确填写「卖出价」'); return; }
+            const isBuild = (sellPrice === 0);
+
+            if (!isBuild && (isNaN(sellPrice) || sellPrice < 0)) { alert('请正确填写「卖出价」(建仓请填0)'); return; }
             if (isNaN(buyPrice) || buyPrice <= 0) { alert('请正确填写「接回价」'); return; }
             if (isNaN(shares) || shares <= 0 || !Number.isInteger(shares)) { alert('股数必须为正整数'); return; }
 
+            const buyResult = calcBuyCost(buyPrice, shares, commissionRate, transferRate, minComm);
+            const buyPerShare = buyResult.total / shares;
+
+            if (isBuild) {
+                // ====== 建仓模式 ======
+                netProfitEl.textContent      = '建仓买入';
+                perShareProfitEl.textContent = '成交 ' + buyResult.turnover.toFixed(2) + ' 元';
+                spreadPercentEl.textContent  = buyPrice.toFixed(2) + ' 元/股';
+
+                displayBaseCostEl.textContent    = '佣金 ' + buyResult.commission.toFixed(2) + ' 元';
+                costReducePerShareEl.textContent = '过户费 ' + buyResult.transfer.toFixed(2) + ' 元';
+                newCostEl.textContent            = buyPerShare.toFixed(4) + ' 元/股（含费）';
+                costReducePercentEl.textContent  = '总成本 ' + buyResult.total.toFixed(2) + ' 元';
+                return;
+            }
+
+            // ====== T+0 模式 ======
             const sellResult = calcSellProceed(sellPrice, shares, commissionRate, stampRate, transferRate, minComm);
-            const buyResult  = calcBuyCost(buyPrice, shares, commissionRate, transferRate, minComm);
 
             const netProfit      = sellResult.total - buyResult.total;
             const perShareProfit = netProfit / shares;
@@ -494,7 +512,7 @@
             } else {
                 displayBaseCostEl.textContent    = '未填写';
                 costReducePerShareEl.textContent = '请填写原始成本';
-                newCostEl.textContent            = (buyResult.total / shares).toFixed(4) + ' 元/股 (接回成本)';
+                newCostEl.textContent            = buyPerShare.toFixed(4) + ' 元/股 (接回成本)';
                 costReducePercentEl.textContent  = '--';
             }
         }
